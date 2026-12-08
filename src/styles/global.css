@@ -122,11 +122,24 @@
   }
 
   .prose-hf :where(ul, ol) {
-    padding-left: 1.25rem;
+    padding-left: 1.5rem;
+  }
+
+  .prose-hf :where(ul) {
+    list-style-type: disc;
+  }
+
+  .prose-hf :where(ol) {
+    list-style-type: decimal;
   }
 
   .prose-hf :where(li) {
     margin-bottom: 0.5rem;
+  }
+
+  .prose-hf :where(li)::marker {
+    color: var(--color-accent);
+    font-weight: 600;
   }
 
   .prose-hf :where(a) {
