@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Chapter from '../../components/Chapter.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+
+const pillars = [
+  {
+    eyebrow: '01 · Clarity',
+    title: 'Every app mapped, never guessed',
+    body: 'Atlas turns an entire AppSheet build — tables, views, actions, automations, and linked scripts — into a structured blueprint, generating developer references, plain-English user guides, and workflow diagrams automatically.',
+  },
+  {
+    eyebrow: '02 · Quality',
+    title: 'Bugs caught before users find them',
+    body: 'Automated pre-release checks flag automation refire loops, mismatched script signatures, unmarked personal data fields, and broken references before a single change reaches your live team.',
+  },
+  {
+    eyebrow: '03 · Governance',
+    title: 'Built for public sector and regulated teams',
+    body: 'Strict separation from production and live row data, automatic redaction of sensitive metadata, human sign-off on high-impact changes, and an auditable before/after record of every update.',
+  },
+];
+
+const capabilities = [
+  {
+    n: '01',
+    title: 'Rapid Discovery on Existing Apps',
+    body: 'Inheriting an undocumented AppSheet estate? We map the entire structure in hours instead of clicking through browser menus for weeks.',
+  },
+  {
+    n: '02',
+    title: 'Pre-Release Quality Gates',
+    body: 'Every release runs through deterministic structural checks before promotion, catching subtle platform quirks before they reach production.',
+  },
+  {
+    n: '03',
+    title: 'Documentation That Stays Current',
+    body: 'Developer docs, plain-English user guides, and workflow breakdowns regenerated straight from the app itself — never stale slide decks.',
+  },
+  {
+    n: '04',
+    title: 'Zero Live Data Exposure',
+    body: 'Atlas works strictly on app structure inside safe development environments. Live resident and customer records stay untouched.',
+  },
+  {
+    n: '05',
+    title: 'Human Control Where It Counts',
+    body: 'Routine structural updates move quickly; security filters, roles, personal data flags, and data sources always stay behind explicit human sign-off.',
+  },
+  {
+    n: '06',
+    title: 'Clean Handover',
+    body: 'When we step back, your team inherits accurate documentation, clear change history, and an app they can actually own and maintain.',
+  },
+];
+
+const includedWith = [
+  'New Google AppSheet builds for local government and SMEs where pace and governance both matter.',
+  'Auditing, rescuing, or modernising existing AppSheet apps that have outgrown their original builder.',
+  'Ongoing AppSheet delivery where you want faster turnaround, reviewable changes, and living documentation.',
+];
+
+const notStandalone = [
+  'Another per-seat SaaS subscription to push through procurement.',
+  'A separate platform for your internal IT team to host, patch, or administer.',
+  'A black-box replacement for judgement — we run Atlas behind the scenes on your build so you get the speed and the artefacts, not another vendor bill.',
+];
+---
+
+<BaseLayout
+  title="Atlas — Internal AppSheet Delivery Accelerator"
+  description="Low-code speed with engineering rigour. Atlas is the internal blueprint, QA, and governance toolkit Holo Foundry brings to every Google AppSheet engagement."
+>
+  <Chapter id="atlas-hero" class="pt-32!">
+    <p class="mb-8">
+      <a href="/products" class="text-sm font-semibold text-muted transition-colors hover:text-fg">
+        ← Products
+      </a>
+    </p>
+
+    <div class="grid items-center gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <MicroLabel class="mb-6">Atlas · Internal Delivery Accelerator</MicroLabel>
+        <h1 class="display mb-8 max-w-4xl">
+          Low-code speed. <span class="accent-word">Engineering</span> rigour.
+        </h1>
+        <p class="lead mb-10 max-w-2xl">
+          Atlas is the internal blueprint, QA, and governance toolkit we use on every Google
+          AppSheet engagement — so your organisation gets rapid delivery without six-month
+          maintenance debt.
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href="/contact"
+            class="inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-fg transition-opacity hover:opacity-90"
+          >
+            Work with us on AppSheet
+          </a>
+          <a
+            href="#how-atlas-works"
+            class="inline-flex rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-fg transition-colors hover:border-white/40"
+          >
+            See what it does
+          </a>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5" aria-label="Atlas delivery cycle overview">
+        <div class="rounded-2xl border border-white/10 bg-surface p-6 sm:p-8">
+          <div class="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
+            <span class="micro">The Atlas cycle</span>
+            <span class="text-xs font-medium text-muted">Used on client builds</span>
+          </div>
+          <ol class="space-y-4">
+            {
+              [
+                ['01', 'Structure Capture', 'Full app blueprint, zero live data'],
+                ['02', 'Automated QA', 'Catch loops, drift, and PII gaps early'],
+                ['03', 'Living Docs', 'Developer, user, and workflow guides'],
+                ['04', 'Safe Change Plans', 'Risk-tiered edits with human sign-off'],
+                ['05', 'Before / After Diffs', 'Reviewable low-code change history'],
+                ['06', 'Audit Trail', 'Verifiable record for every release'],
+              ].map(([num, label, note]) => (
+                <li class="flex items-baseline justify-between gap-4 border-b border-white/5 pb-3 last:border-b-0 last:pb-0">
+                  <div class="flex items-baseline gap-3">
+                    <span class="font-mono text-xs font-semibold text-accent">{num}</span>
+                    <span class="text-sm font-semibold text-fg">{label}</span>
+                  </div>
+                  <span class="text-right text-xs text-muted">{note}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </Chapter>
+
+  <Chapter id="why-atlas">
+    <MicroLabel class="mb-6">Why we built it</MicroLabel>
+    <h2 class="display mb-8 max-w-4xl">
+      AppSheet ships fast. Then <span class="accent-word">six months later</span> arrives.
+    </h2>
+    <div class="max-w-3xl space-y-6 text-[1.35rem] leading-snug text-muted md:border-l-[5px] md:border-accent md:pl-8">
+      <p>
+        Low-code platforms are brilliant at getting working software into a team’s hands without a
+        six-figure build. They are much worse at what comes next: no change diff, no automated QA
+        before you hit Save, and hand-written documentation that is out of date by Friday.
+      </p>
+      <p>
+        And in local government or regulated SMEs, you can’t let automated tools anywhere near live
+        resident or customer spreadsheets just to speed up delivery.
+      </p>
+      <p class="font-semibold text-fg">
+        We built Atlas so our clients never have to choose between low-code pace and proper
+        engineering discipline.
+      </p>
+    </div>
+  </Chapter>
+
+  <Chapter id="what-atlas-delivers" minHeight={false}>
+    <MicroLabel class="mb-6">What it means for your project</MicroLabel>
+    <h2 class="mb-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+      Faster builds. Safer releases. Docs that don’t rot.
+    </h2>
+    <p class="lead mb-16 max-w-2xl">
+      The speed of Google AppSheet stays intact. The guesswork doesn’t.
+    </p>
+    <div class="grid gap-12 md:grid-cols-3 md:gap-10">
+      {
+        pillars.map((item) => (
+          <article>
+            <p class="micro mb-4">{item.eyebrow}</p>
+            <h3 class="mb-3 text-2xl font-semibold tracking-tight text-fg">{item.title}</h3>
+            <p class="text-[1.05rem] leading-snug text-muted">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </Chapter>
+
+  <Chapter id="how-atlas-works" invert>
+    <MicroLabel class="mb-6 !text-accent">On your engagement</MicroLabel>
+    <h2 class="mb-4 max-w-3xl text-4xl font-bold tracking-tight text-invert-fg sm:text-5xl">
+      What you get when we build with Atlas.
+    </h2>
+    <p class="mb-16 max-w-2xl text-xl leading-snug text-invert-fg/70">
+      Every AppSheet project we deliver benefits from the same repeatable checks, documentation, and
+      change controls.
+    </p>
+    <ol class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+      {
+        capabilities.map((step) => (
+          <li class="border-t border-invert-fg/15 pt-6">
+            <p class="micro mb-3">{step.n}</p>
+            <h3 class="mb-3 text-2xl font-semibold tracking-tight text-invert-fg">{step.title}</h3>
+            <p class="text-[1.05rem] leading-snug text-invert-fg/70">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Chapter>
+
+  <Chapter id="availability" minHeight={false}>
+    <MicroLabel class="mb-6">How it’s used</MicroLabel>
+    <h2 class="mb-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+      An internal accelerator — not another licence to buy.
+    </h2>
+    <p class="lead mb-16 max-w-2xl">
+      Atlas isn’t a standalone software product. It’s how Holo Foundry delivers AppSheet work faster
+      and cleaner than manual browser-only builds.
+    </p>
+    <div class="grid gap-12 md:grid-cols-2">
+      <div class="rounded-2xl border border-white/10 bg-surface p-8">
+        <p class="micro mb-6">Included when you work with us</p>
+        <ul class="space-y-4 text-[1.05rem] leading-snug text-fg">
+          {
+            includedWith.map((item) => (
+              <li class="flex gap-3">
+                <span class="mt-1 text-accent" aria-hidden="true">→</span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-bg p-8">
+        <p class="micro mb-6 text-muted!">What you don’t have to take on</p>
+        <ul class="space-y-4 text-[1.05rem] leading-snug text-muted">
+          {
+            notStandalone.map((item) => (
+              <li class="flex gap-3">
+                <span class="mt-1 text-white/30" aria-hidden="true">×</span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Chapter>
+
+  <Chapter id="atlas-cta" minHeight={false} class="pb-32!">
+    <MicroLabel class="mb-6">Start a conversation</MicroLabel>
+    <h2 class="display mb-8 max-w-4xl">
+      Planning an AppSheet build — or inheriting one nobody <span class="accent-word">understands</span>?
+    </h2>
+    <p class="lead mb-10 max-w-2xl">
+      Tell us what you’re trying to ship or untangle. We’ll bring Atlas, our AppSheet Playbook, and
+      an honest view of what it will take.
+    </p>
+    <div class="flex flex-wrap items-center gap-6">
+      <a
+        href="/contact"
+        class="inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-fg transition-opacity hover:opacity-90"
+      >
+        Talk to us
+      </a>
+      <a
+        href="/blog/the-appsheet-playbook"
+        class="text-sm font-semibold text-muted transition-colors hover:text-fg"
+      >
+        Read the AppSheet Playbook →
+      </a>
+      <a href="/products" class="text-sm font-semibold text-muted transition-colors hover:text-fg">
+        All products →
+      </a>
+    </div>
+  </Chapter>
+</BaseLayout>

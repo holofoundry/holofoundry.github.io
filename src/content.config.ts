@@ -22,7 +22,23 @@ const projects = defineCollection({
     pubDate: z.coerce.date(),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
+    customPage: z.boolean().default(false),
   }),
 });
 
-export const collections = { blog, projects };
+const products = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/products' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    status: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+    url: z.string().url().optional(),
+    pubDate: z.coerce.date(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+    customPage: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, projects, products };

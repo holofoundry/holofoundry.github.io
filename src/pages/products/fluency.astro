@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Chapter from '../../components/Chapter.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+
+const pillars = [
+  {
+    eyebrow: '01 · Context',
+    title: 'Know what matters now',
+    body: 'Start each session with a clear market briefing, macro calendar, and active areas of interest — so you focus on the pairs that are actually in play instead of scanning twenty charts hoping something looks familiar.',
+  },
+  {
+    eyebrow: '02 · Decision',
+    title: 'Build a trade case',
+    body: 'Move from watchlist to pair intelligence, run your idea through a structured pre-trade cockpit, check portfolio exposure, size the position properly, and commit to a clear plan before you put a pound at risk.',
+  },
+  {
+    eyebrow: '03 · Learning',
+    title: 'Improve the process',
+    body: 'Journal the trade in the same workspace where you planned it. Over time, Fluency turns your own history into measurable Personal Edge — showing where your judgement holds up and where you leak performance.',
+  },
+];
+
+const loopSteps = [
+  {
+    n: '01',
+    title: 'Market Briefing',
+    body: 'Orient yourself in minutes: what moved, what is on the calendar, and which currencies are driving the session.',
+  },
+  {
+    n: '02',
+    title: 'Watchlist & Active Areas',
+    body: 'Narrow the market down to the specific setups worth watching right now, instead of chasing every move.',
+  },
+  {
+    n: '03',
+    title: 'Pair Intelligence',
+    body: 'See macro backdrop, session behaviour, and market structure side by side on a single page.',
+  },
+  {
+    n: '04',
+    title: 'Pre-Trade Cockpit',
+    body: 'Put every idea through a structured decision gate before you touch an order ticket.',
+  },
+  {
+    n: '05',
+    title: 'Trade Plan & Sizing',
+    body: 'Calculate position size, check portfolio exposure, and lock in your invalidation upfront.',
+  },
+  {
+    n: '06',
+    title: 'Journal & Personal Edge',
+    body: 'Review outcomes, replay setups, and see which conditions actually produce your best trades.',
+  },
+];
+
+const builtFor = [
+  'Discretionary FX traders who want a repeatable pre-trade routine instead of gut-feel entries.',
+  'Trading mentors and educators who want students working inside one structured framework.',
+  'Anyone tired of stitching together economic calendars, calculators, news feeds, and spreadsheets.',
+];
+
+const notBuiltFor = [
+  '"Get rich by Friday" signal groups or copy-trade alert channels.',
+  'Opaque black-box scores that tell you what to buy without showing you why.',
+  'Noise-heavy dashboards built to keep you clicking rather than thinking clearly.',
+];
+---
+
+<BaseLayout
+  title="Fluency — FX Decision Intelligence"
+  description="See the trade in context before you put risk on. Fluency brings market structure, macro context, portfolio exposure, and your own trading evidence into one decision workspace."
+>
+  <Chapter id="fluency-hero" class="pt-32!">
+    <p class="mb-8">
+      <a href="/products" class="text-sm font-semibold text-muted transition-colors hover:text-fg">
+        ← Products
+      </a>
+    </p>
+
+    <div class="grid items-center gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <MicroLabel class="mb-6">Fluency · FX Decision Intelligence</MicroLabel>
+        <h1 class="display mb-8 max-w-4xl">
+          See the trade in <span class="accent-word">context</span> before you put risk on.
+        </h1>
+        <p class="lead mb-10 max-w-2xl">
+          Fluency brings market structure, macro context, session behaviour, portfolio exposure, and
+          your own trading evidence into one structured decision workspace.
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href="/contact"
+            class="inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-fg transition-opacity hover:opacity-90"
+          >
+            Request early access
+          </a>
+          <a
+            href="#the-loop"
+            class="inline-flex rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-fg transition-colors hover:border-white/40"
+          >
+            See how it works
+          </a>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5" aria-label="Fluency decision loop overview">
+        <div class="rounded-2xl border border-white/10 bg-surface p-6 sm:p-8">
+          <div class="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
+            <span class="micro">The Fluency loop</span>
+            <span class="text-xs font-medium text-muted">One workspace</span>
+          </div>
+          <ol class="space-y-4">
+            {
+              [
+                ['01', 'Market Briefing', 'Session & macro orientation'],
+                ['02', 'Watchlist', 'Focused pairs in play'],
+                ['03', 'Pair Intelligence', 'Structure + macro in one view'],
+                ['04', 'Pre-Trade Cockpit', 'Structured decision gate'],
+                ['05', 'Trade Plan & Risk', 'Sizing & portfolio exposure'],
+                ['06', 'Personal Edge', 'Journal evidence fed back in'],
+              ].map(([num, label, note]) => (
+                <li class="flex items-baseline justify-between gap-4 border-b border-white/5 pb-3 last:border-b-0 last:pb-0">
+                  <div class="flex items-baseline gap-3">
+                    <span class="font-mono text-xs font-semibold text-accent">{num}</span>
+                    <span class="text-sm font-semibold text-fg">{label}</span>
+                  </div>
+                  <span class="text-right text-xs text-muted">{note}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </Chapter>
+
+  <Chapter id="why-fluency">
+    <MicroLabel class="mb-6">Why we built it</MicroLabel>
+    <h2 class="display mb-8 max-w-4xl">
+      Most traders don’t have a data problem. They have a <span class="accent-word">context</span> problem.
+    </h2>
+    <div class="max-w-3xl space-y-6 text-[1.35rem] leading-snug text-muted md:border-l-[5px] md:border-accent md:pl-8">
+      <p>
+        Ten browser tabs open. A macro calendar in one, charts in another, headlines in a third, a
+        position calculator in a fourth, and a spreadsheet journal you only open on Sunday night.
+      </p>
+      <p>
+        None of it talks to each other. So when price finally reaches a level you care about, you’re
+        still piecing the story together under pressure — and your past trades never inform the
+        decision in front of you.
+      </p>
+      <p class="font-semibold text-fg">
+        Fluency replaces the tab sprawl with one disciplined path from morning briefing to post-trade
+        review.
+      </p>
+    </div>
+  </Chapter>
+
+  <Chapter id="what-it-delivers" minHeight={false}>
+    <MicroLabel class="mb-6">What Fluency delivers</MicroLabel>
+    <h2 class="mb-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+      Three stages. One workspace.
+    </h2>
+    <p class="lead mb-16 max-w-2xl">
+      Everything you need to orient, decide, and learn — without flipping between disconnected tools.
+    </p>
+    <div class="grid gap-12 md:grid-cols-3 md:gap-10">
+      {
+        pillars.map((item) => (
+          <article>
+            <p class="micro mb-4">{item.eyebrow}</p>
+            <h3 class="mb-3 text-2xl font-semibold tracking-tight text-fg">{item.title}</h3>
+            <p class="text-[1.05rem] leading-snug text-muted">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </Chapter>
+
+  <Chapter id="the-loop" invert>
+    <MicroLabel class="mb-6 !text-accent">The daily loop</MicroLabel>
+    <h2 class="mb-4 max-w-3xl text-4xl font-bold tracking-tight text-invert-fg sm:text-5xl">
+      From morning briefing to personal edge.
+    </h2>
+    <p class="mb-16 max-w-2xl text-xl leading-snug text-invert-fg/70">
+      Every screen hands directly into the next, carrying the pair, the context, and the plan with
+      you.
+    </p>
+    <ol class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+      {
+        loopSteps.map((step) => (
+          <li class="border-t border-invert-fg/15 pt-6">
+            <p class="micro mb-3">{step.n}</p>
+            <h3 class="mb-3 text-2xl font-semibold tracking-tight text-invert-fg">{step.title}</h3>
+            <p class="text-[1.05rem] leading-snug text-invert-fg/70">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Chapter>
+
+  <Chapter id="fit" minHeight={false}>
+    <MicroLabel class="mb-6">Built for discipline</MicroLabel>
+    <h2 class="mb-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+      Not a signal group. Not a black box.
+    </h2>
+    <p class="lead mb-16 max-w-2xl">
+      Fluency is built to sharpen your judgement — never to ask you to outsource it.
+    </p>
+    <div class="grid gap-12 md:grid-cols-2">
+      <div class="rounded-2xl border border-white/10 bg-surface p-8">
+        <p class="micro mb-6">Built for</p>
+        <ul class="space-y-4 text-[1.05rem] leading-snug text-fg">
+          {
+            builtFor.map((item) => (
+              <li class="flex gap-3">
+                <span class="mt-1 text-accent" aria-hidden="true">→</span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-bg p-8">
+        <p class="micro mb-6 text-muted!">Not built for</p>
+        <ul class="space-y-4 text-[1.05rem] leading-snug text-muted">
+          {
+            notBuiltFor.map((item) => (
+              <li class="flex gap-3">
+                <span class="mt-1 text-white/30" aria-hidden="true">×</span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Chapter>
+
+  <Chapter id="fluency-cta" minHeight={false} class="pb-32!">
+    <MicroLabel class="mb-6">Explore Fluency</MicroLabel>
+    <h2 class="display mb-8 max-w-4xl">
+      Want to see Fluency <span class="accent-word">in action</span>?
+    </h2>
+    <p class="lead mb-10 max-w-2xl">
+      We’re onboarding early users and speaking with trading educators who want a more structured,
+      disciplined workspace. No hard sell — drop us a line for a walkthrough or early access.
+    </p>
+    <div class="flex flex-wrap items-center gap-6">
+      <a
+        href="/contact"
+        class="inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-fg transition-opacity hover:opacity-90"
+      >
+        Request a walkthrough
+      </a>
+      <a href="/products" class="text-sm font-semibold text-muted transition-colors hover:text-fg">
+        All products →
+      </a>
+    </div>
+  </Chapter>
+</BaseLayout>
