@@ -7,7 +7,7 @@ import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
   return posts
-    .filter((p) => !p.data.draft)
+    .filter((p) => !p.data.draft && p.id !== 'the-appsheet-playbook')
     .map((post) => ({
       params: { slug: post.id },
       props: { post },

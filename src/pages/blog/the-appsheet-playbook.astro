@@ -1,0 +1,959 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Chapter from '../../components/Chapter.astro';
+import MicroLabel from '../../components/MicroLabel.astro';
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('blog', 'the-appsheet-playbook');
+const title = entry?.data.title ?? 'The AppSheet Playbook';
+const description =
+  entry?.data.description ??
+  'An opinionated AppSheet playbook for UK local government teams building secure, maintainable apps.';
+const author = entry?.data.author ?? 'David Johnson';
+const pubDate = entry?.data.pubDate ?? new Date('2026-04-07');
+const formatted = pubDate.toLocaleDateString('en-GB', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
+
+const sectionLinks = [
+  { href: '#overview', label: 'Overview' },
+  { href: '#principles', label: '01 Principles' },
+  { href: '#data-structure', label: '02 Data' },
+  { href: '#storage', label: '03 Drives' },
+  { href: '#security', label: '04 Security' },
+  { href: '#environments', label: '05 Environments & QA' },
+  { href: '#automation', label: '06 Automation' },
+  { href: '#deployment', label: '07 Pipeline' },
+  { href: '#governance', label: '08 Governance' },
+  { href: '#mobile', label: '09 Offline' },
+];
+
+const covers = [
+  'Data structure, normalisation, and Sheets trade-offs',
+  'Shared drives and organisational ownership',
+  'Security, roles, security filters, and PII handling',
+  'Environments, static QA, diffs, and living docs',
+  'Automation, Apps Script, and risk-tiered governance',
+];
+
+const overviewPillars = [
+  {
+    title: 'Design the data first',
+    body: 'AppSheet lives or dies on the model underneath it. One row, one record. Clear keys. Controlled relationships.',
+  },
+  {
+    title: 'Lock down access',
+    body: 'Use authentication, domain restrictions, security filters, and PII handling as defaults, not extras.',
+  },
+  {
+    title: 'Govern the lifecycle',
+    body: 'Separate dev, test, and production; run deterministic QA before promotion; and maintain a central app registry.',
+  },
+];
+
+const standards = [
+  'Technology Code of Practice and the Local Digital Declaration',
+  'The Service Standard, where resident or staff services are involved',
+  'UK GDPR and the Data Protection Act 2018',
+  'The Cross-Government Low-Code Community',
+  'The Local Government Association’s cyber, digital, and technology guidance',
+];
+
+const dataRules = [
+  {
+    title: 'One row, one record',
+    body: 'Each row should represent a single entity. Each column should represent a single attribute. No multi-value cells, no time-series columns.',
+  },
+  {
+    title: 'Every table needs a key',
+    body: 'Use a unique identifier column as the primary key. Prefer UNIQUEID() or a computed key, not row numbers.',
+    code: 'UNIQUEID()',
+  },
+  {
+    title: 'Use Ref columns',
+    body: 'Connect tables through explicit relationships so AppSheet can build parent-child navigation and reverse references automatically.',
+  },
+  {
+    title: 'Keep column names clear',
+    body: 'Use descriptive names, consistent key fields, and a bold header row. Avoid abbreviations and generic labels.',
+  },
+];
+
+const typicalModel = [
+  'Residents, Addresses, Cases, Case_Notes, Officers, and lookup tables form a strong starting point for most council services',
+  'Separate PII-flagged columns from non-sensitive operational data to keep access controls and reporting clean',
+  'Use lookup tables for statuses, priorities, service areas, and categories',
+];
+
+const beyondSheets = [
+  'Tables exceed roughly 10,000 rows',
+  'You need transactional integrity or database-level audit logging',
+  'Multiple apps need a shared canonical data source',
+  'Sync times become unacceptable — graduate to AppSheet Databases, Cloud SQL, or BigQuery',
+];
+
+const sheetsGuidance = [
+  'Keep one sheet per table and avoid mixing unrelated data',
+  'Treat the sheet as a database and write through AppSheet, not directly',
+  'Avoid Sheets formulas in columns AppSheet reads on the server side',
+  'Use AppSheet expressions and virtual columns instead',
+];
+
+const securityPillars = [
+  {
+    title: 'Authentication',
+    body: 'Require sign-in for any app that touches operational or personal data. Restrict access to your domain and manage membership through groups.',
+  },
+  {
+    title: 'Role-based access',
+    kind: 'roles',
+    body: '',
+  },
+  {
+    title: 'Performance',
+    body: 'Security filters run on every sync. Keep them simple, avoid expensive nested lookups, and test at realistic scale.',
+  },
+  {
+    title: 'PII handling',
+    kind: 'pii',
+    body: '',
+  },
+];
+
+const piiExamples = [
+  'Names, addresses, postcodes, email addresses, and phone numbers',
+  'National Insurance numbers, dates of birth, NHS numbers',
+  'Safeguarding notes, council tax references, tenancy references, and photographs',
+];
+
+const platformControls = [
+  'Require authentication and restrict to your domain',
+  'Disable external sharing where personal data is involved',
+  'Apply governance policies at the Workspace level',
+  'Use audit trails and DPIAs for personal-data apps',
+];
+
+const platformSecurity = [
+  'SOC 2 Type II certified controls',
+  'Encryption in transit and at rest',
+  'Cached offline data only on end-user devices',
+  'Audit logging through the Google Workspace admin console',
+];
+
+const environments = [
+  {
+    index: '01',
+    title: 'Development',
+    body: 'A separate copy where you experiment, break things, and iterate without touching production.',
+  },
+  {
+    index: '02',
+    title: 'Testing',
+    body: 'A review environment for trusted testers using synthetic or anonymised data that mirrors production structure.',
+  },
+  {
+    index: '03',
+    title: 'Production',
+    body: 'The live app, promoted only after testing, static QA, and deployment checks have passed.',
+  },
+];
+
+const qaFailureModes = [
+  'UPDATES_ONLY bots missing [_THISROW_BEFORE] / [_THISROW_AFTER] guards that refire in loops',
+  'Apps Script task arguments drifting out of sync with the actual function signatures',
+  'Likely PII columns missing AppSheet’s IsSensitive flag',
+  'AppFormula combined with Editable_If on physical columns, blank email recipients, and circular view references',
+];
+
+const deploymentChecklist = [
+  'Run AppSheet deployment checks and resolve blocking compile errors',
+  'Test on actual devices with different user roles',
+  'Verify bots, file uploads, and sync times',
+  'Capture a before/after diff, regenerate docs, and secure sign-off before promotion',
+];
+
+const botPrinciples = [
+  'One bot per business event',
+  'Guard UPDATES_ONLY bots with [_THISROW_BEFORE] / [_THISROW_AFTER] checks to prevent refire loops',
+  'Reuse processes and tasks where it makes sense',
+  'Prefer scheduled bots for maintenance and reporting, and test in development first',
+];
+
+const libraryUseCases = [
+  'PDF generation',
+  'Backups',
+  'File management',
+  'Deduplication',
+  'External feed ingestion (XML, FTP, email referrals) and notifications',
+];
+
+const pipelineStages = [
+  {
+    stage: '01 · Design',
+    title: 'Design',
+    body: 'Define the problem, complete the DPIA if needed, sketch the data model, and agree roles and dependencies.',
+  },
+  {
+    stage: '02 · Development',
+    title: 'Development',
+    body: 'Build data connections, views, actions, and automation in a Shared Drive-backed development app.',
+  },
+  {
+    stage: '03 · Testing',
+    title: 'Testing',
+    body: 'Use synthetic test data, recruit real users, run static QA checks, and verify the deployment check before promotion.',
+  },
+  {
+    stage: '04 · Production',
+    title: 'Production',
+    body: 'Apply structural changes, upgrade the app, verify critical flows, and communicate the release clearly.',
+  },
+];
+
+const governanceControls = [
+  'Restrict allowed data sources',
+  'Disable risky features where needed',
+  'Require authentication and domain restriction',
+  'Use an approval workflow before deployment',
+];
+
+const trainingItems = [
+  'AppSheet fundamentals training',
+  'Data protection essentials',
+  'Local onboarding for data structure, security, environments, and shared libraries',
+  'Paired building for the first app',
+];
+
+const riskTieredControls = [
+  'Separate routine UI and logic edits (Tier 1/2) from high-risk Tier 3 changes — security filters, user roles, PII flags, data sources, and table deletions — which require human execution and explicit sign-off',
+  'Enforce default-deny production access for automated tools and AI coding agents; restrict tooling to explicitly registered dev or sandbox apps free of resident data',
+  'Maintain a strict metadata-only boundary so automated browsers and agents never open live Google Sheets, View Data Source, or live preview panes',
+];
+
+const performanceTips = [
+  'Use security filters to reduce data volume',
+  'Avoid volatile expressions unless required',
+  'Limit virtual columns on large tables',
+  'Use slices for focused views',
+  'Keep image sizes under control',
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <Chapter id="top" class="pt-28!" minHeight={false}>
+    <p class="mb-8">
+      <a href="/blog" class="text-sm font-semibold text-muted transition-colors hover:text-fg"
+        >← Blog</a
+      >
+    </p>
+
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)]">
+      <div>
+        <MicroLabel class="mb-5">UK local government · Google AppSheet · practical delivery</MicroLabel>
+        <h1 class="display mb-6 max-w-4xl">
+          The <span class="accent-word">AppSheet</span> Playbook.
+        </h1>
+        <p class="mb-5 max-w-3xl text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+          A playbook for building AppSheet apps that are safe, supportable, and actually used.
+        </p>
+        <p class="lead mb-6 max-w-2xl">
+          This guide treats AppSheet as a serious delivery platform, not a shortcut. It combines
+          official guidance, Google Workspace security patterns, and the realities of local
+          government delivery into one opinionated reference for teams that need to ship internal
+          tools and resident-facing services without creating long-term risk.
+        </p>
+        <p class="mb-8 text-sm text-muted">
+          {author} · <time datetime={pubDate.toISOString()}>{formatted}</time>
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="#overview"
+            class="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-fg transition-opacity hover:opacity-90"
+          >
+            Start reading
+          </a>
+          <a
+            href="#deployment"
+            class="inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent"
+          >
+            Jump to the pipeline
+          </a>
+        </div>
+      </div>
+
+      <aside aria-label="Quick summary" class="rounded-2xl border border-white/10 bg-surface p-7">
+        <MicroLabel class="mb-5">What this covers</MicroLabel>
+        <ul class="space-y-3.5">
+          {
+            covers.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-fg">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+
+    <nav
+      aria-label="Playbook sections"
+      class="mt-14 flex flex-wrap gap-2 border-t border-white/10 pt-6"
+    >
+      {
+        sectionLinks.map((link) => (
+          <a
+            href={link.href}
+            class="rounded-full border border-white/10 bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-accent hover:text-fg"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </Chapter>
+
+  <Chapter id="overview" minHeight={false}>
+    <MicroLabel class="mb-5">Overview</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      The short version: design the data first, lock down access, and govern change.
+    </h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      {
+        overviewPillars.map((pillar) => (
+          <article class="rounded-2xl border border-white/10 bg-surface p-7">
+            <h3 class="mb-3 text-xl font-semibold tracking-tight text-fg">{pillar.title}</h3>
+            <p class="text-[1.02rem] leading-relaxed text-muted">{pillar.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </Chapter>
+
+  <Chapter id="principles" minHeight={false}>
+    <MicroLabel class="mb-5">1. Introduction</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      AppSheet is for real work, not toy prototypes.
+    </h2>
+    <div class="grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Who this is for</h3>
+        <p class="mb-4 text-[1.02rem] leading-relaxed text-muted">
+          This playbook is for UK councils and local authorities using Google Workspace and AppSheet
+          to replace spreadsheet-driven processes, digitise paper forms, build case management tools,
+          and automate back-office workflows.
+        </p>
+        <p class="text-[1.02rem] leading-relaxed text-muted">
+          It is written for digital teams, software developers, IT governance leads, and anyone
+          involved in delivering internal tools or resident-facing services.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          Standards to read alongside
+        </h3>
+        <ul class="space-y-3">
+          {
+            standards.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </Chapter>
+
+  <Chapter id="data-structure" minHeight={false}>
+    <MicroLabel class="mb-5">2. Data structure design</MicroLabel>
+    <h2 class="mb-8 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      Good data structure is the cheapest risk reduction you can buy.
+    </h2>
+    <div class="mb-8 rounded-2xl border border-white/10 bg-surface p-7">
+      <p class="max-w-3xl text-[1.08rem] leading-relaxed text-muted">
+        A poorly structured spreadsheet creates compounding problems with performance, security
+        filtering, reporting, and maintainability. AppSheet is fundamentally a data-driven platform,
+        so the app can only be as good as the data underneath it.
+      </p>
+    </div>
+
+    <div class="mb-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        dataRules.map((rule) => (
+          <article class="rounded-2xl border border-white/10 bg-surface p-6">
+            <h3 class="mb-3 text-lg font-semibold tracking-tight text-fg">{rule.title}</h3>
+            <p class="text-sm leading-relaxed text-muted">
+              {rule.code ? (
+                <>
+                  Use a unique identifier column as the primary key. Prefer{' '}
+                  <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">UNIQUEID()</code> or a
+                  computed key, not row numbers.
+                </>
+              ) : (
+                rule.body
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          Typical local government model
+        </h3>
+        <ul class="space-y-3">
+          {
+            typicalModel.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          When Google Sheets is the right call
+        </h3>
+        <p class="mb-4 text-[1.02rem] leading-relaxed text-muted">
+          At local-service scale, Google Sheets is often a deliberate architectural choice rather
+          than a compromise. It gives council IT teams auditability, straightforward backups,
+          familiarity, and zero database infrastructure overhead.
+        </p>
+        <p class="text-sm text-muted">
+          See this in practice:{' '}
+          <a
+            href="/projects/replacing-salesforce-with-appsheet"
+            class="font-semibold text-accent underline underline-offset-4 hover:opacity-85"
+          >
+            Replacing Salesforce with AppSheet for Hackney Trading Standards →
+          </a>
+        </p>
+      </article>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Google Sheets guidance</h3>
+        <ul class="space-y-3">
+          {
+            sheetsGuidance.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          When to move beyond Sheets
+        </h3>
+        <ul class="space-y-3">
+          {
+            beyondSheets.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </Chapter>
+
+  <Chapter id="storage" invert minHeight={false}>
+    <MicroLabel class="mb-5">3. Shared drive strategy</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight text-invert-fg sm:text-5xl">
+      Store apps and data where the organisation owns them.
+    </h2>
+    <div class="mb-8 grid gap-8 md:grid-cols-2">
+      <article class="border-t border-invert-fg/15 pt-6">
+        <h3 class="mb-3 text-2xl font-semibold tracking-tight text-invert-fg">
+          Use Shared Drives, not personal drives
+        </h3>
+        <p class="text-[1.05rem] leading-relaxed text-invert-fg/75">
+          Every application and its data should live on a Google Shared Drive. That removes the
+          single-leaver problem and keeps ownership with the organisation instead of an individual.
+        </p>
+      </article>
+
+      <article class="border-t border-invert-fg/15 pt-6">
+        <h3 class="mb-3 text-2xl font-semibold tracking-tight text-invert-fg">
+          Set a clean drive structure
+        </h3>
+        <p class="text-[1.05rem] leading-relaxed text-invert-fg/75">
+          One Shared Drive per application or tightly coupled service area is the recommended
+          baseline. It gives you access control granularity, PII containment, audit clarity, and
+          clean decommissioning.
+        </p>
+      </article>
+    </div>
+
+    <article class="border-t border-invert-fg/15 pt-6">
+      <h3 class="mb-3 text-2xl font-semibold tracking-tight text-invert-fg">
+        Least privilege matters
+      </h3>
+      <p class="max-w-3xl text-[1.05rem] leading-relaxed text-invert-fg/75">
+        App developers and owners need appropriate drive access. End users should not be members of
+        the Shared Drive at all. Their access should be mediated through the AppSheet app and its
+        security filters only.
+      </p>
+    </article>
+  </Chapter>
+
+  <Chapter id="security" minHeight={false}>
+    <MicroLabel class="mb-5">4. Security, roles, and data access</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      Security needs to be layered, explicit, and boring in the best way.
+    </h2>
+
+    <div class="mb-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        securityPillars.map((item) => (
+          <article class="rounded-2xl border border-white/10 bg-surface p-6">
+            <h3 class="mb-3 text-lg font-semibold tracking-tight text-fg">{item.title}</h3>
+            <p class="text-sm leading-relaxed text-muted">
+              {item.kind === 'roles' ? (
+                <>
+                  <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">USERROLE()</code> only
+                  returns AppSheet’s built-in <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">Admin</code> or{' '}
+                  <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">User</code>. For council
+                  roles (Officer, Supervisor, Manager), look up roles in a{' '}
+                  <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">Users</code> table keyed
+                  by <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">USEREMAIL()</code>.
+                </>
+              ) : item.kind === 'pii' ? (
+                <>
+                  Mark sensitive columns with AppSheet’s{' '}
+                  <code class="rounded bg-white/10 px-1.5 py-0.5 text-fg">IsSensitive</code> flag to
+                  mask them in logs and diagnostics — remember it is not an access control on its
+                  own and still needs security filters.
+                </>
+              ) : (
+                item.body
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          What should be flagged as PII
+        </h3>
+        <ul class="space-y-3">
+          {
+            piiExamples.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Platform controls to use</h3>
+        <ul class="space-y-3">
+          {
+            platformControls.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Platform security</h3>
+        <ul class="space-y-3">
+          {
+            platformSecurity.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">External sharing</h3>
+        <p class="text-[1.02rem] leading-relaxed text-muted">
+          Disable external sharing for apps processing personal data and enforce the policy at the
+          organisational unit level, not as an optional app-by-app habit.
+        </p>
+      </article>
+    </div>
+  </Chapter>
+
+  <Chapter id="environments" minHeight={false}>
+    <MicroLabel class="mb-5">5. Environment strategy &amp; QA</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      Three environments are the minimum safe setup — and QA must be deterministic.
+    </h2>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-3">
+      {
+        environments.map((env) => (
+          <article class="rounded-2xl border border-white/10 bg-surface p-7">
+            <p class="micro mb-3">{env.index}</p>
+            <h3 class="mb-3 text-xl font-semibold tracking-tight text-fg">{env.title}</h3>
+            <p class="text-[1.02rem] leading-relaxed text-muted">{env.body}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          Version control, diffs, and living documentation
+        </h3>
+        <p class="mb-4 text-[1.02rem] leading-relaxed text-muted">
+          AppSheet’s browser editor gives you no Git diff, no pull request, and no reliable way to
+          stop hand-maintained docs from rotting by Friday. Treat the app definition and linked Apps
+          Script source as versionable artefacts: capture canonical before/after diffs, trace
+          <code class="mx-1 rounded bg-white/10 px-1.5 py-0.5 text-sm text-fg">Bot → Event → Process → Task</code>
+          chains, and generate developer and user documentation directly from the app manifest.
+        </p>
+        <p class="text-sm text-muted">
+          How we automate this:{' '}
+          <a
+            href="/projects/atlas-appsheet-governance-toolkit"
+            class="font-semibold text-accent underline underline-offset-4 hover:opacity-85"
+          >
+            Building Atlas for Google AppSheet →
+          </a>
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          Pre-release QA: common failure modes
+        </h3>
+        <ul class="space-y-3">
+          {
+            qaFailureModes.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">How to implement it</h3>
+        <p class="text-[1.02rem] leading-relaxed text-muted">
+          AppSheet’s copy and upgrade flow is the basic mechanism for separating environments. Create
+          production on its own data source, copy it for development, and use synthetic or
+          anonymised data in non-production copies.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Deployment checklist</h3>
+        <ul class="space-y-3">
+          {
+            deploymentChecklist.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </Chapter>
+
+  <Chapter id="automation" invert minHeight={false}>
+    <MicroLabel class="mb-5">6. Automation and Apps Script</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight text-invert-fg sm:text-5xl">
+      Automation should be reusable infrastructure, not one-off glue.
+    </h2>
+
+    <div class="mb-8 grid gap-8 md:grid-cols-2">
+      <article class="border-t border-invert-fg/15 pt-6">
+        <h3 class="mb-4 text-2xl font-semibold tracking-tight text-invert-fg">Bot principles</h3>
+        <ul class="space-y-3">
+          {
+            botPrinciples.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-invert-fg/75">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="border-t border-invert-fg/15 pt-6">
+        <h3 class="mb-4 text-2xl font-semibold tracking-tight text-invert-fg">
+          Where Apps Script fits
+        </h3>
+        <p class="text-[1.05rem] leading-relaxed text-invert-fg/75">
+          Use the Apps Script connector when you need document generation, external APIs, legacy
+          feed ingestion (such as XML, FTP, or email referrals like Citizens Advice notifications),
+          calendar actions, file management, or more complex validation than AppSheet expressions
+          can provide.
+        </p>
+      </article>
+    </div>
+
+    <div class="mb-8 grid gap-8 md:grid-cols-2">
+      <article class="border-t border-invert-fg/15 pt-6">
+        <h3 class="mb-4 text-2xl font-semibold tracking-tight text-invert-fg">Shared libraries</h3>
+        <p class="text-[1.05rem] leading-relaxed text-invert-fg/75">
+          Shared Apps Script libraries give you consistency, maintainability, and governance across
+          multiple apps. Keep them focused, versioned, and owned by the IT or digital team.
+        </p>
+      </article>
+
+      <article class="border-t border-invert-fg/15 pt-6">
+        <h3 class="mb-4 text-2xl font-semibold tracking-tight text-invert-fg">
+          Common library use cases
+        </h3>
+        <ul class="space-y-3">
+          {
+            libraryUseCases.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-invert-fg/75">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+
+    <article class="border-t border-invert-fg/15 pt-6">
+      <h3 class="mb-3 text-2xl font-semibold tracking-tight text-invert-fg">
+        Versioning and access control
+      </h3>
+      <p class="max-w-3xl text-[1.05rem] leading-relaxed text-invert-fg/75">
+        Release library versions deliberately, pin consuming scripts to numbered releases, and keep
+        edit access limited to the core team. Consumers should not need edit rights to the library
+        itself.
+      </p>
+    </article>
+  </Chapter>
+
+  <Chapter id="deployment" minHeight={false}>
+    <MicroLabel class="mb-5">7. Deployment pipeline</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      Design, build, test, promote, and operate with intention.
+    </h2>
+
+    <div class="mb-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        pipelineStages.map((item) => (
+          <article class="rounded-2xl border border-white/10 bg-surface p-6">
+            <p class="micro mb-3">{item.stage}</p>
+            <h3 class="mb-3 text-xl font-semibold tracking-tight text-fg">{item.title}</h3>
+            <p class="text-sm leading-relaxed text-muted">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <article class="rounded-2xl border border-white/10 bg-surface p-7">
+      <h3 class="mb-3 text-xl font-semibold tracking-tight text-fg">Ongoing operations</h3>
+      <p class="max-w-3xl text-[1.02rem] leading-relaxed text-muted">
+        Review logs weekly, usage monthly, data quality quarterly, and the DPIA and access model
+        annually. The goal is not just to launch an app. It is to keep it trustworthy.
+      </p>
+    </article>
+  </Chapter>
+
+  <Chapter id="governance" minHeight={false}>
+    <MicroLabel class="mb-5">8. Governance</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      Citizen development only works when the guardrails are real.
+    </h2>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Centre of Excellence</h3>
+        <p class="text-[1.02rem] leading-relaxed text-muted">
+          Create a small AppSheet CoE to own shared libraries, review apps before production,
+          maintain the playbook, manage governance policies, and mentor citizen developers.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Governance controls</h3>
+        <ul class="space-y-3">
+          {
+            governanceControls.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Training and onboarding</h3>
+        <ul class="space-y-3">
+          {
+            trainingItems.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">App registry</h3>
+        <p class="mb-3 text-[1.02rem] leading-relaxed text-muted">
+          Maintain a central registry with app name, owner, data sources, DPIA status, version,
+          deployment state, and shared library dependencies.
+        </p>
+        <p class="text-[1.02rem] leading-relaxed text-muted">
+          It is essential for audit, impact analysis when shared libraries change, and
+          decommissioning apps cleanly when owners leave or services are retired.
+        </p>
+      </article>
+    </div>
+
+    <article class="rounded-2xl border border-white/10 bg-surface p-7">
+      <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+        Risk-tiered change control &amp; safe AI-assisted maintenance
+      </h3>
+      <ul class="space-y-3">
+        {
+          riskTieredControls.map((item) => (
+            <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+              <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </article>
+  </Chapter>
+
+  <Chapter id="mobile" minHeight={false}>
+    <MicroLabel class="mb-5">9. Offline and performance</MicroLabel>
+    <h2 class="mb-12 max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">
+      Build for field work, poor connectivity, and low-friction sync.
+    </h2>
+
+    <div class="mb-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">Offline considerations</h3>
+        <p class="text-[1.02rem] leading-relaxed text-muted">
+          AppSheet can cache data locally and sync later. Keep synced datasets small, test offline
+          use properly, and design workflows to minimise conflicts when users are working away from
+          a reliable connection.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-white/10 bg-surface p-7">
+        <h3 class="mb-4 text-xl font-semibold tracking-tight text-fg">
+          Performance optimisation
+        </h3>
+        <ul class="space-y-3">
+          {
+            performanceTips.map((item) => (
+              <li class="flex items-start gap-3 text-[1.02rem] leading-snug text-muted">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+
+    <article class="rounded-2xl border border-white/10 bg-surface p-7">
+      <h3 class="mb-3 text-xl font-semibold tracking-tight text-fg">Performance targets</h3>
+      <p class="max-w-3xl text-[1.02rem] leading-relaxed text-muted">
+        Monitor sync times in the AppSheet admin dashboard and aim for routine syncs under five
+        seconds. If performance degrades, reduce data volume, simplify expressions, and reassess
+        the data model before the problem spreads.
+      </p>
+    </article>
+  </Chapter>
+
+  <Chapter invert minHeight={false}>
+    <MicroLabel class="mb-5">Closing note</MicroLabel>
+    <h2 class="mb-6 max-w-4xl text-3xl font-bold tracking-tight text-invert-fg sm:text-5xl">
+      AppSheet can work very well in local government when it is treated with discipline.
+    </h2>
+    <p class="mb-10 max-w-3xl text-lg leading-relaxed text-invert-fg/75">
+      This playbook is built around that idea: careful data design, clear ownership, deliberate
+      environments, deterministic QA, strong governance, and automation that can be maintained
+      after the original builder moves on.
+    </p>
+
+    <div class="mb-10 grid gap-6 border-y border-invert-fg/15 py-6 md:grid-cols-2">
+      <a
+        href="/projects/replacing-salesforce-with-appsheet"
+        class="group block transition-colors"
+      >
+        <p class="micro mb-2">Case study</p>
+        <p class="text-lg font-semibold text-invert-fg group-hover:text-accent">
+          Replacing Salesforce with AppSheet at Hackney Trading Standards →
+        </p>
+      </a>
+      <a
+        href="/projects/atlas-appsheet-governance-toolkit"
+        class="group block transition-colors"
+      >
+        <p class="micro mb-2">Tooling</p>
+        <p class="text-lg font-semibold text-invert-fg group-hover:text-accent">
+          Bringing engineering rigour to AppSheet with Atlas →
+        </p>
+      </a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        href="/contact"
+        class="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-fg transition-opacity hover:opacity-90"
+      >
+        Talk to us about AppSheet delivery
+      </a>
+      <a
+        href="#top"
+        class="inline-flex min-h-11 items-center justify-center rounded-full border border-invert-fg/20 px-6 py-2.5 text-sm font-semibold text-invert-fg transition-colors hover:border-accent hover:text-accent"
+      >
+        Back to top ↑
+      </a>
+    </div>
+  </Chapter>
+</BaseLayout>
