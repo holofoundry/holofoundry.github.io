@@ -5,7 +5,7 @@ export const site = {
     'We build web applications, AI tools, and digital strategies for SMEs and public sector organisations who are tired of being over sold and under delivered.',
   url: 'https://holofoundry.github.io',
   email: 'hello@holofoundry.io',
-  formspreeId: import.meta.env.PUBLIC_FORMSPREE_ID as string | undefined,
+  formspreeId: (import.meta.env.PUBLIC_FORMSPREE_ID as string | undefined) || 'meakoknv',
   legal: {
     company: 'Holo Foundry Ltd',
     registration: 'Company registered in England and Wales. Company number: 08778935.',
